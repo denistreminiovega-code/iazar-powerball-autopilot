@@ -42,6 +42,21 @@ const env = {
   PYTHONIOENCODING: "utf-8",
   PYTHONDONTWRITEBYTECODE: "1",
 };
+const checkDeps = spawnSync("python3", ["-c", "import openpyxl"], {
+  stdio: "ignore",
+  env,
+});
+if (checkDeps.status !== 0) {
+  const install = spawnSync(
+    "python3",
+    ["-m", "pip", "install", "--quiet", "--disable-pip-version-check", "openpyxl"],
+    { stdio: "inherit", env },
+  );
+  if (install.status !== 0) {
+    rmSync(dir, { recursive: true, force: true });
+    fail("no se pudo instalar openpyxl");
+  }
+}
 const result = spawnSync("python3", args, { stdio: "inherit", env });
 rmSync(dir, { recursive: true, force: true });
 if (result.error) {
